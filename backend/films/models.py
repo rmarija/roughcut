@@ -25,3 +25,51 @@ class Film(models.Model):
 
     def __str__(self):
         return self.title
+
+class Comment(models.Model):
+    text = models.TextField()
+    second = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    film = models.ForeignKey(
+        Film,
+        on_delete=models.CASCADE,
+        related_name='comments',
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='comments',
+    )
+
+    def __str__(self):
+        return self.text
+
+class Viewing(models.Model):
+    last_second = models.PositiveIntegerField(default=0)
+    started_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField(auto_now=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    film = models.ForeignKey(
+        Film,
+        on_delete=models.CASCADE,
+        related_name='viewings',
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='viewings',
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'film'],
+                name='one_viewing_per_user_and_film',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.user} - {self.film}'
+
