@@ -73,3 +73,22 @@ class Viewing(models.Model):
     def __str__(self):
         return f'{self.user} - {self.film}'
 
+class ViewingEvent(models.Model):
+    class EventType(models.TextChoices):
+        STARTED = 'started', 'Started'
+        PAUSED = 'paused', 'Paused'
+        RESUMED = 'resumed', 'Resumed'
+        FINISHED = 'finished', 'Finished'
+
+    event_type = models.CharField(max_length=10, choices=EventType.choices)
+    second = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    viewing = models.ForeignKey(
+        Viewing,
+        on_delete=models.CASCADE,
+        related_name='events',
+    )
+
+    def __str__(self):
+        return f'{self.event_type} at {self.second}s'
