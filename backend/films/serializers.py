@@ -12,6 +12,7 @@ class FilmSerializer(serializers.ModelSerializer):
         slug_field='name',
         queryset=Genre.objects.all(),
         many=True,
+        allow_empty=False,
     )
 
     class Meta:
