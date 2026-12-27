@@ -21,3 +21,10 @@ class GenrePermission(permissions.BasePermission):
         if request.method in permissions.SAFE_METHODS:
             return True
         return request.user.role == User.Role.ADMIN    
+
+class CommentPermission(permissions.BasePermission):
+    def has_object_permission(self, request, view, obj):
+        is_owner = obj.user == request.user
+        is_admin = request.user.role == User.Role.ADMIN
+        return is_owner or is_admin
+    
