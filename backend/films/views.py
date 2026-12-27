@@ -1,8 +1,8 @@
 from rest_framework import permissions, viewsets
 
-from .models import Film
-from .permissions import FilmPermission
-from .serializers import FilmSerializer
+from .models import Film, Genre
+from .permissions import FilmPermission, GenrePermission
+from .serializers import FilmSerializer, GenreSerializer
 
 
 class FilmViewSet(viewsets.ModelViewSet):
@@ -17,3 +17,9 @@ class FilmViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
+
+
+class GenreViewSet(viewsets.ModelViewSet):
+    queryset = Genre.objects.order_by('name')
+    serializer_class = GenreSerializer
+    permission_classes = [permissions.IsAuthenticated, GenrePermission]

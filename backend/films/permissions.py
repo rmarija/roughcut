@@ -15,3 +15,9 @@ class FilmPermission(permissions.BasePermission):
         is_owner = obj.author == request.user
         is_admin = request.user.role == User.Role.ADMIN
         return is_owner or is_admin
+
+class GenrePermission(permissions.BasePermission):
+    def has_permission(self, request, view):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return request.user.role == User.Role.ADMIN    

@@ -2,6 +2,11 @@ from rest_framework import serializers
 
 from .models import Film, Genre
 
+class GenreSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Genre
+        fields = ['id', 'name']
+
 
 class FilmSerializer(serializers.ModelSerializer):
     author = serializers.SlugRelatedField(

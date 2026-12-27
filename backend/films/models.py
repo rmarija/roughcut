@@ -14,8 +14,7 @@ class Film(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     video_url = models.URLField()
-    duration_seconds = models.PositiveIntegerField(
-    validators=[MinValueValidator(1), MaxValueValidator(1800)],
+    duration_seconds = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(1800)],
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
