@@ -1,0 +1,17 @@
+from rest_framework import permissions
+
+from accounts.models import User
+
+
+class FilmPermission(permissions.BasePermission):
+    def has_permission(self, request, view):
+        if request.method == 'POST':
+            return request.user.role == User.Role.AUTHOR
+        return True
+
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        is_owner = obj.author == request.user
+        is_admin = request.user.role == User.Role.ADMIN
+        return is_owner or is_admin

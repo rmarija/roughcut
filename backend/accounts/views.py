@@ -29,7 +29,7 @@ class LoginView(generics.GenericAPIView):
 
 class LogoutView(APIView):
     def post(self, request):
-        request.auth.delete()
+        Token.objects.filter(user=request.user).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
