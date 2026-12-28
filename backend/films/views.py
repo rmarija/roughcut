@@ -2,9 +2,12 @@ from django.shortcuts import get_object_or_404
 from django.utils.functional import cached_property
 from rest_framework import generics, permissions, viewsets
 from rest_framework.response import Response
-
+from rest_framework.views import APIView
+from .analytics import get_analytics
 from .models import Comment, Film, Genre, ViewingEvent
+
 from .permissions import (
+    AnalyticsPermission,
     CommentPermission,
     FilmPermission,
     GenrePermission,
@@ -103,3 +106,10 @@ class ViewingEventsView(ViewingMixin, generics.CreateAPIView):
         event = serializer.save(viewing=viewing)
         if event.event_type == ViewingEvent.EventType.FINISHED:
             finish_viewing(viewing)
+
+
+class FilmAnalyticsView(FilmMixin, APIView):
+    permission_classes = [permissions.IsAuthenticated, AnalyticsPermission]
+
+    def get(self, request, film_id):
+        return Response(get_analytics(self.film))

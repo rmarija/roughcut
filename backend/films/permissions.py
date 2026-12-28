@@ -33,3 +33,9 @@ class ViewingPermission(permissions.BasePermission):
         is_author = view.film.author == request.user
         is_admin = request.user.role == User.Role.ADMIN
         return not is_author and not is_admin    
+
+class AnalyticsPermission(permissions.BasePermission):
+    def has_permission(self, request, view):
+        is_author = view.film.author == request.user
+        is_admin = request.user.role == User.Role.ADMIN
+        return is_author or is_admin    
