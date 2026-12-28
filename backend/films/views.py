@@ -1,11 +1,11 @@
 from django.shortcuts import get_object_or_404
 from django.utils.functional import cached_property
-from rest_framework import generics, permissions, viewsets
+from rest_framework import generics, permissions, serializers, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
 from .analytics import get_analytics
 from .models import Comment, Film, Genre, ViewingEvent
-
 from .permissions import (
     AnalyticsPermission,
     CommentPermission,
@@ -34,6 +34,14 @@ class FilmMixin:
         return get_object_or_404(Film, pk=self.kwargs['film_id'])
 
 
+class ViewingMixin(FilmMixin):
+    permission_classes = [permissions.IsAuthenticated, ViewingPermission]
+
+    @cached_property
+    def viewing(self):
+        return get_object_or_404(self.film.viewings, user=self.request.user)
+
+
 class FilmViewSet(viewsets.ModelViewSet):
     queryset = (
         Film.objects
@@ -52,6 +60,11 @@ class GenreViewSet(viewsets.ModelViewSet):
     queryset = Genre.objects.order_by('name')
     serializer_class = GenreSerializer
     permission_classes = [permissions.IsAuthenticated, GenrePermission]
+
+    def perform_destroy(self, instance):
+        if instance.films.exists():
+            raise serializers.ValidationError({'detail': 'This genre is in use.'})
+        instance.delete()
 
 
 class FilmCommentsView(FilmMixin, generics.ListCreateAPIView):
@@ -76,13 +89,6 @@ class CommentDetailView(generics.DestroyAPIView):
     permission_classes = [permissions.IsAuthenticated, CommentPermission]
 
 
-class ViewingMixin(FilmMixin):
-    permission_classes = [permissions.IsAuthenticated, ViewingPermission]
-
-    def get_viewing(self):
-        return get_object_or_404(self.film.viewings, user=self.request.user)
-
-
 class FilmViewingView(ViewingMixin, generics.GenericAPIView):
     serializer_class = ViewingSerializer
 
@@ -91,21 +97,26 @@ class FilmViewingView(ViewingMixin, generics.GenericAPIView):
         return Response(self.get_serializer(viewing).data)
 
     def patch(self, request, film_id):
-        viewing = self.get_viewing()
-        serializer = self.get_serializer(viewing, data=request.data)
+        serializer = self.get_serializer(self.viewing, data=request.data)
         serializer.is_valid(raise_exception=True)
-        save_progress(viewing, serializer.validated_data['last_second'])
-        return Response(self.get_serializer(viewing).data)
+        save_progress(self.viewing, serializer.validated_data['last_second'])
+        return Response(self.get_serializer(self.viewing).data)
 
 
 class ViewingEventsView(ViewingMixin, generics.CreateAPIView):
     serializer_class = ViewingEventSerializer
 
+    def get_serializer_context(self):
+        return {
+            **super().get_serializer_context(),
+            'film': self.film,
+            'viewing': self.viewing,
+        }
+
     def perform_create(self, serializer):
-        viewing = self.get_viewing()
-        event = serializer.save(viewing=viewing)
+        event = serializer.save(viewing=self.viewing)
         if event.event_type == ViewingEvent.EventType.FINISHED:
-            finish_viewing(viewing)
+            finish_viewing(self.viewing)
 
 
 class FilmAnalyticsView(FilmMixin, APIView):
