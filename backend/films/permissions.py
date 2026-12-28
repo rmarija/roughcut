@@ -27,4 +27,9 @@ class CommentPermission(permissions.BasePermission):
         is_owner = obj.user == request.user
         is_admin = request.user.role == User.Role.ADMIN
         return is_owner or is_admin
-    
+
+class ViewingPermission(permissions.BasePermission):
+    def has_permission(self, request, view):
+        is_author = view.film.author == request.user
+        is_admin = request.user.role == User.Role.ADMIN
+        return not is_author and not is_admin    

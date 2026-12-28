@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Comment, Film, Genre
+from .models import Comment, Film, Genre, Viewing, ViewingEvent
 
 class GenreSerializer(serializers.ModelSerializer):
     class Meta:
@@ -51,3 +51,23 @@ class CommentSerializer(serializers.ModelSerializer):
             )
         return value
 
+class ViewingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Viewing
+        fields = ['id', 'last_second', 'started_at', 'finished_at']
+        read_only_fields = ['finished_at']
+        extra_kwargs = {'last_second': {'required': True}}
+
+
+class ViewingEventSerializer(serializers.ModelSerializer):
+    event_type = serializers.ChoiceField(
+        choices=[
+            ViewingEvent.EventType.PAUSED,
+            ViewingEvent.EventType.RESUMED,
+            ViewingEvent.EventType.FINISHED,
+        ],
+    )
+
+    class Meta:
+        model = ViewingEvent
+        fields = ['id', 'event_type', 'second', 'created_at']
