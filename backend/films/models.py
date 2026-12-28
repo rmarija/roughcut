@@ -29,7 +29,7 @@ class Film(models.Model):
         return self.title
 
 class Comment(models.Model):
-    text = models.TextField()
+    text = models.TextField(max_length=500)
     second = models.PositiveIntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
 
