@@ -1,0 +1,35 @@
+.button {
+  padding: 10px 18px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button-secondary {
+  border-color: var(--muted);
+  background: transparent;
+  color: var(--text);
+}
+
+.button-danger {
+  border-color: var(--mark);
+  background: transparent;
+  color: var(--mark);
+}
