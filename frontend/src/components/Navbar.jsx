@@ -18,7 +18,7 @@ function Navbar() {
       </nav>
 
       <div className="navbar-user">
-        <span>
+        <span className="navbar-name">
           {user.username} <span className="navbar-role">{user.role}</span>
         </span>
         <Button variant="secondary" onClick={logout}>
