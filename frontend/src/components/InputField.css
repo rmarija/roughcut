@@ -26,3 +26,8 @@
   color: var(--mark);
   font-size: 0.9rem;
 }
+
+.field-input:-webkit-autofill {
+  box-shadow: 0 0 0 100px var(--background) inset;
+  -webkit-text-fill-color: var(--text);
+}
