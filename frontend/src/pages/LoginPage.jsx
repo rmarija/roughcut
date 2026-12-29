@@ -1,23 +1,22 @@
 import { useState } from 'react'
-import api from '../api'
+import { Navigate } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 import Button from '../components/Button'
 import InputField from '../components/InputField'
 import './AuthPage.css'
 
 function LoginPage() {
+  const { user, login } = useAuth()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
-  const [user, setUser] = useState(null)
 
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
 
     try {
-      const response = await api.post('auth/login/', { username, password })
-      localStorage.setItem('token', response.data.token)
-      setUser(response.data.user)
+      await login(username, password)
     } catch (error) {
       setError(
         error.response
@@ -27,14 +26,7 @@ function LoginPage() {
     }
   }
 
-  if (user) {
-    return (
-      <main className="page">
-        <h1>Welcome, {user.username}</h1>
-        <p>Your role: {user.role}</p>
-      </main>
-    )
-  }
+  if (user) return <Navigate to="/films" replace />
 
   return (
     <main className="auth-page">
