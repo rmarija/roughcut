@@ -6,26 +6,31 @@ import InputField from '../components/InputField'
 import './AuthPage.css'
 
 function LoginPage() {
-  const { user, login } = useAuth()
+  const { user, loading, login } = useAuth()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
+    setSubmitting(true)
 
     try {
       await login(username, password)
     } catch (error) {
       setError(
-        error.response
+        error.response?.status === 400
           ? 'Wrong username or password.'
           : 'The server is not responding. Try again in a moment.',
       )
+    } finally {
+      setSubmitting(false)
     }
   }
 
+  if (loading) return null
   if (user) return <Navigate to="/films" replace />
 
   return (
@@ -51,7 +56,9 @@ function LoginPage() {
           onChange={(event) => setPassword(event.target.value)}
           error={error}
         />
-        <Button type="submit">Log in</Button>
+        <Button type="submit" disabled={submitting}>
+          {submitting ? 'Logging in...' : 'Log in'}
+        </Button>
       </form>
     </main>
   )

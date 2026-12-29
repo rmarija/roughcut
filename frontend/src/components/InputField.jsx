@@ -7,6 +7,7 @@ function InputField({
   onChange,
   type = 'text',
   error = '',
+  required = true,
 }) {
   return (
     <label className="field">
@@ -17,6 +18,7 @@ function InputField({
         name={name}
         value={value}
         onChange={onChange}
+        required={required}
       />
       {error && <span className="field-error">{error}</span>}
     </label>

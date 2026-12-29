@@ -14,11 +14,7 @@ function AuthProvider({ children }) {
     api
       .get('auth/me/')
       .then((response) => setUser(response.data))
-      .catch((error) => {
-        if (error.response?.status === 401) {
-          localStorage.removeItem('token')
-        }
-      })
+       .catch(() => setUser(null))
       .finally(() => setLoading(false))
   }, [])
 
