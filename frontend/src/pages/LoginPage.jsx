@@ -2,6 +2,7 @@ import { useState } from 'react'
 import api from '../api'
 import Button from '../components/Button'
 import InputField from '../components/InputField'
+import './AuthPage.css'
 
 function LoginPage() {
   const [username, setUsername] = useState('')
@@ -36,9 +37,14 @@ function LoginPage() {
   }
 
   return (
-    <main className="page">
-      <form className="form" onSubmit={handleSubmit}>
-        <h1>Log in</h1>
+    <main className="auth-page">
+      <header className="auth-intro">
+        <h1>RoughCut</h1>
+        <p>See the exact second your audience leaves, before you publish.</p>
+      </header>
+
+      <form className="form auth-card" onSubmit={handleSubmit}>
+        <h2>Log in</h2>
         <InputField
           label="Username"
           name="username"

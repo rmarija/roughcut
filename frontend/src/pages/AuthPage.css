@@ -1,0 +1,30 @@
+.auth-page {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 28px;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.auth-intro {
+  max-width: 400px;
+  text-align: center;
+}
+
+.auth-intro p {
+  margin: 10px 0 0;
+  color: var(--muted);
+}
+
+.auth-card {
+  width: 100%;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.auth-card .field-input {
+  background: var(--background);
+}
