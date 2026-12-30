@@ -1,0 +1,30 @@
+.analytics {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.analytics-summary {
+  color: var(--muted);
+}
+
+.analytics-summary strong {
+  color: var(--text);
+}
+
+.analytics-scene {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.analytics-scene strong {
+  color: var(--mark);
+}

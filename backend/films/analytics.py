@@ -1,10 +1,13 @@
 from datetime import timedelta
+from itertools import pairwise
 
 from django.db.models import Q
 from django.utils import timezone
 
 ABANDONED_AFTER = timedelta(seconds=30)
 STEP_SECONDS = 10
+CRITICAL_MIN_VIEWERS = 5
+CRITICAL_MIN_SHARE = 0.15
 
 
 def get_analytics(film):
@@ -28,4 +31,21 @@ def get_analytics(film):
         'finished': finished,
         'abandoned': len(last_seconds) - finished,
         'retention': retention,
+        'critical_scenes': find_critical_scenes(retention),
     }
+
+
+def find_critical_scenes(retention):
+    scenes = []
+    for current, following in pairwise(retention):
+        left = current['viewers'] - following['viewers']
+        if left < CRITICAL_MIN_VIEWERS:
+            continue
+        share = left / current['viewers']
+        if share >= CRITICAL_MIN_SHARE:
+            scenes.append({
+                'second': current['second'],
+                'left': left,
+                'percent': round(share * 100),
+            })
+    return scenes

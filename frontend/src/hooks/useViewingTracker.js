@@ -3,8 +3,7 @@ import api from '../api'
 
 const SAVE_EVERY_MS = 5000
 
-export function useViewingTracker(film, enabled) {
-  const videoRef = useRef(null)
+export function useViewingTracker(film, enabled, videoRef) {
   const phase = useRef('idle')
   const furthest = useRef(0)
   const [saveFailed, setSaveFailed] = useState(false)
@@ -107,7 +106,6 @@ export function useViewingTracker(film, enabled) {
   return {
     saveFailed,
     videoProps: {
-      ref: videoRef,
       onPlay: handlePlay,
       onPause: handlePause,
       onTimeUpdate: handleTimeUpdate,

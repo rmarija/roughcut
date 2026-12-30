@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api from '../api'
 import { useAuth } from '../auth/AuthContext'
+import FilmAnalytics from '../components/FilmAnalytics'
 import FilmPlayer from '../components/FilmPlayer'
 import { formatTime } from '../utils/formatTime'
 import './FilmPage.css'
@@ -11,6 +12,7 @@ function FilmPage() {
   const { user } = useAuth()
   const [film, setFilm] = useState(null)
   const [error, setError] = useState('')
+  const videoRef = useRef(null)
 
   useEffect(() => {
     api
@@ -40,9 +42,14 @@ function FilmPage() {
 
   const managesFilm = user.role === 'admin' || user.username === film.author
 
+  function showScene(second) {
+    videoRef.current.currentTime = second
+    videoRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
   return (
     <main className="page film-page">
-      <FilmPlayer film={film} tracked={!managesFilm} />
+      <FilmPlayer film={film} tracked={!managesFilm} videoRef={videoRef} />
       <header>
         <h1>{film.title}</h1>
         <p className="film-page-details">
@@ -51,6 +58,9 @@ function FilmPage() {
         </p>
       </header>
       {film.description && <p>{film.description}</p>}
+      {managesFilm && (
+        <FilmAnalytics filmId={film.id} onSelect={showScene} />
+      )}
     </main>
   )
 }
