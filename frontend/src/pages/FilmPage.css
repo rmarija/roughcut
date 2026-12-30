@@ -1,0 +1,13 @@
+.film-page {
+  display: grid;
+  gap: 24px;
+}
+
+.film-page p {
+  margin: 0;
+}
+
+.film-page .film-page-details {
+  margin-top: 8px;
+  color: var(--muted);
+}

@@ -1,0 +1,18 @@
+.film-player video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  border-radius: 12px;
+  background: #000000;
+}
+
+.film-player .film-player-note,
+.film-player .film-player-error {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.film-player .film-player-error {
+  color: var(--mark);
+}
