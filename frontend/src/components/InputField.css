@@ -31,3 +31,8 @@
   box-shadow: 0 0 0 100px var(--background) inset;
   -webkit-text-fill-color: var(--text);
 }
+
+textarea.field-input {
+  min-height: 90px;
+  resize: vertical;
+}

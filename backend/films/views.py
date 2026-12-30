@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .analytics import get_analytics
-from .models import Comment, Film, Genre, ViewingEvent
+from .models import Comment, Film, Genre, Viewing, ViewingEvent
 from .permissions import (
     AnalyticsPermission,
     CommentPermission,
@@ -71,7 +71,10 @@ class FilmCommentsView(FilmMixin, generics.ListCreateAPIView):
     serializer_class = CommentSerializer
 
     def get_queryset(self):
-        comments = self.film.comments.select_related('user').order_by('second')
+        comments = self.film.comments.select_related('user').order_by(
+            'second',
+            'created_at',
+        )
         if can_see_all_comments(self.request.user, self.film):
             return comments
         return comments.filter(user=self.request.user)
@@ -91,6 +94,10 @@ class CommentDetailView(generics.DestroyAPIView):
 
 class FilmViewingView(ViewingMixin, generics.GenericAPIView):
     serializer_class = ViewingSerializer
+
+    def get(self, request, film_id):
+        viewing = self.film.viewings.filter(user=request.user).first()
+        return Response(self.get_serializer(viewing or Viewing()).data)
 
     def post(self, request, film_id):
         viewing = start_viewing(request.user, self.film)

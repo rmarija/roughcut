@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import api from '../api'
 import { useAuth } from '../auth/AuthContext'
 import FilmAnalytics from '../components/FilmAnalytics'
+import FilmComments from '../components/FilmComments'
 import FilmPlayer from '../components/FilmPlayer'
 import { formatTime } from '../utils/formatTime'
 import './FilmPage.css'
@@ -12,6 +13,7 @@ function FilmPage() {
   const { user } = useAuth()
   const [film, setFilm] = useState(null)
   const [error, setError] = useState('')
+  const [finished, setFinished] = useState(false)
   const videoRef = useRef(null)
 
   useEffect(() => {
@@ -49,7 +51,12 @@ function FilmPage() {
 
   return (
     <main className="page film-page">
-      <FilmPlayer film={film} tracked={!managesFilm} videoRef={videoRef} />
+      <FilmPlayer
+        film={film}
+        tracked={!managesFilm}
+        videoRef={videoRef}
+        onFinished={setFinished}
+      />
       <header>
         <h1>{film.title}</h1>
         <p className="film-page-details">
@@ -61,6 +68,12 @@ function FilmPage() {
       {managesFilm && (
         <FilmAnalytics filmId={film.id} onSelect={showScene} />
       )}
+      <FilmComments
+        film={film}
+        seesAll={managesFilm || finished}
+        videoRef={videoRef}
+        onSelect={showScene}
+      />
     </main>
   )
 }

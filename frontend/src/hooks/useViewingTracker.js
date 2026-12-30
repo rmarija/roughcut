@@ -3,12 +3,27 @@ import api from '../api'
 
 const SAVE_EVERY_MS = 5000
 
-export function useViewingTracker(film, enabled, videoRef) {
+export function useViewingTracker(film, enabled, videoRef, onFinished) {
   const phase = useRef('idle')
   const furthest = useRef(0)
   const [saveFailed, setSaveFailed] = useState(false)
 
   const url = `films/${film.id}/viewing/`
+
+  useEffect(() => {
+    if (!enabled) return
+
+    api
+      .get(url)
+      .then(({ data }) => {
+        furthest.current = Math.max(furthest.current, data.last_second)
+        if (data.finished_at) {
+          phase.current = 'finished'
+          onFinished(true)
+        }
+      })
+      .catch(() => setSaveFailed(true))
+  }, [enabled, url, onFinished])
 
   useEffect(() => {
     if (!enabled) return
@@ -52,15 +67,17 @@ export function useViewingTracker(film, enabled, videoRef) {
     }
     if (phase.current !== 'idle') return
 
+    const startedAt = videoRef.current.currentTime
     phase.current = 'starting'
     try {
       const { data } = await api.post(url)
       if (data.finished_at) {
         phase.current = 'finished'
+        onFinished(true)
         return
       }
       furthest.current = Math.max(furthest.current, data.last_second)
-      if (data.last_second > videoRef.current.currentTime) {
+      if (startedAt < 1 && data.last_second > startedAt) {
         videoRef.current.currentTime = data.last_second
       }
       phase.current = 'watching'
@@ -98,6 +115,7 @@ export function useViewingTracker(film, enabled, videoRef) {
       await sendEvent('finished')
       phase.current = 'finished'
       setSaveFailed(false)
+      onFinished(true)
     } catch {
       reportFailure()
     }

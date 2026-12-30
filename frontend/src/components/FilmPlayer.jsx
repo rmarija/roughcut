@@ -1,11 +1,12 @@
 import { useViewingTracker } from '../hooks/useViewingTracker'
 import './FilmPlayer.css'
 
-function FilmPlayer({ film, tracked, videoRef }) {
+function FilmPlayer({ film, tracked, videoRef, onFinished }) {
   const { videoProps, saveFailed } = useViewingTracker(
     film,
     tracked,
     videoRef,
+    onFinished,
   )
 
   return (
